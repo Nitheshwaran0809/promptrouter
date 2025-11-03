@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Router - AI Agent Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link rel="stylesheet" href="/static/advanced-styles.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gradient-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.1) 100%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+        
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .neo-morphism {
+            background: linear-gradient(145deg, #f0f0f0, #cacaca);
+            box-shadow: 20px 20px 60px #bebebe, -20px -20px 60px #ffffff;
+        }
+        
+        .dark .neo-morphism {
+            background: linear-gradient(145deg, #2d3748, #1a202c);
+            box-shadow: 20px 20px 60px #1a202c, -20px -20px 60px #4a5568;
+        }
+        
+        .floating-card {
+            transform: translateY(0);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .floating-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .agent-card {
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+        
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .typing-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #3B82F6;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-indicator:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .particle-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .glow-effect:hover {
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+        }
+        
+        .multi-agent-indicator {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 400% 400%;
+            animation: gradientShift 3s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .memory-indicator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .memory-indicator::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .advanced-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .advanced-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .advanced-card:hover::before {
+            left: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900" x-data="promptRouter()">
+    <!-- Header -->
+    <header class="gradient-bg shadow-lg relative">
+        <!-- Particle Background -->
+        <div class="particle-bg">
+            <div class="particle" style="left: 10%; top: 20%; width: 4px; height: 4px; animation-delay: 0s;"></div>
+            <div class="particle" style="left: 20%; top: 80%; width: 6px; height: 6px; animation-delay: 1s;"></div>
+            <div class="particle" style="left: 60%; top: 30%; width: 3px; height: 3px; animation-delay: 2s;"></div>
+            <div class="particle" style="left: 80%; top: 70%; width: 5px; height: 5px; animation-delay: 3s;"></div>
+            <div class="particle" style="left: 40%; top: 10%; width: 4px; height: 4px; animation-delay: 4s;"></div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center glow-effect">
+                        <i data-lucide="zap" class="w-7 h-7 text-purple-600"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-white">Prompt Router</h1>
+                        <div class="flex items-center space-x-2">
+                            <p class="text-purple-100 text-sm">Advanced AI Agent Intelligence</p>
+                            <div class="flex space-x-1">
+                                <div class="w-2 h-2 bg-green-400 rounded-full multi-agent-indicator" title="Multi-Agent Collaboration"></div>
+                                <div class="w-2 h-2 bg-blue-400 rounded-full memory-indicator" title="Conversation Memory"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Feature Indicators -->
+                    <div class="hidden md:flex items-center space-x-3 text-white text-xs">
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-green-400 rounded-full pulse-animation"></div>
+                            <span>Multi-Agent</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-blue-400 rounded-full pulse-animation"></div>
+                            <span>Memory</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-yellow-400 rounded-full pulse-animation"></div>
+                            <span>Groq AI</span>
+                        </div>
+                    </div>
+                    
+                    
+                    
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Enhanced Agent Status Panel -->
+    <div x-show="currentAgent || isProcessing" x-transition class="agent-status-panel">
+        <div class="flex items-center gap-3">
+            <div class="agent-avatar" :style="'background: ' + getAgentColor(currentAgent || 'system')">
+                <i :data-lucide="getAgentIcon(currentAgent || 'cpu')" class="w-6 h-6"></i>
+            </div>
+            <div class="flex-1">
+                <div class="font-semibold text-sm" x-text="getAgentDisplayName(currentAgent || 'System')"></div>
+                <div class="text-xs text-gray-600" x-text="agentStatus"></div>
+                <div class="confidence-meter" x-show="currentConfidence > 0">
+                    <div class="confidence-fill" :style="'width: ' + (currentConfidence * 100) + '%'"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1" x-show="processingStartTime" x-text="'Processing for ' + getProcessingTime() + 's'"></div>
+            </div>
+            <div x-show="isProcessing" class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Selection Indicator (shows during routing) -->
+    <div x-show="isProcessing && !currentAgent" x-transition class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50">
+        <div class="glass-card p-8 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                <i data-lucide="zap" class="w-8 h-8 text-white"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Analyzing Your Request</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Selecting the best AI agent for your task...</p>
+            <div class="flex justify-center space-x-2">
+                <div class="w-3 h-3 bg-blue-500 rounded-full animate-bounce"></div>
+                <div class="w-3 h-3 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                <div class="w-3 h-3 bg-pink-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex h-screen bg-gray-50 dark:bg-gray-900">
+        <!-- Chat History Sidebar -->
+        <div class="w-80 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col" x-show="showChatHistory" x-transition>
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Chat History</h2>
+                    <button @click="newChat()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-sm transition-all">
+                        <i data-lucide="plus" class="w-4 h-4 inline mr-1"></i>
+                        New Chat
+                    </button>
+                </div>
+                <div class="relative">
+                    <input type="text" x-model="chatSearchQuery" placeholder="Search conversations..." class="w-full pl-8 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-2 top-2.5 text-gray-400"></i>
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-2">
+                <template x-for="chat in filteredChatHistory" :key="chat.id">
+                    <div class="mb-2 p-3 rounded-lg cursor-pointer transition-all hover:bg-gray-100 dark:hover:bg-gray-700" 
+                         :class="currentChatId === chat.id ? 'bg-blue-100 dark:bg-blue-900 border-l-4 border-blue-500' : ''"
+                         @click="loadChat(chat.id)">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-sm font-medium text-gray-900 dark:text-white truncate" x-text="chat.title"></h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1" x-text="chat.lastMessage"></p>
+                                <p class="text-xs text-gray-400 mt-1" x-text="formatDate(chat.timestamp)"></p>
+                            </div>
+                            <button @click.stop="deleteChat(chat.id)" class="text-gray-400 hover:text-red-500 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+                
+                <template x-if="filteredChatHistory.length === 0">
+                    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                        <i data-lucide="message-circle" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+                        <p>No conversations yet</p>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Main Chat Interface -->
+        <div class="flex-1 flex flex-col">
+            <!-- Chat Header -->
+            <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <button @click="showChatHistory = !showChatHistory" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+                            <i data-lucide="menu" class="w-5 h-5"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold text-gray-900 dark:text-white" x-text="currentChatTitle || 'New Conversation'"></h1>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button @click="toggleTheme()" class="p-2 rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i data-lucide="moon" class="w-5 h-5" x-show="!darkMode"></i>
+                            <i data-lucide="sun" class="w-5 h-5" x-show="darkMode"></i>
+                        </button>
+                        <button @click="showAnalytics = !showAnalytics; if(showAnalytics) setTimeout(() => initCharts(), 200)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 inline mr-2"></i>
+                            Analytics
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6" id="chatMessages">
+                <template x-for="message in currentChatMessages" :key="message.id">
+                    <div class="flex" :class="message.type === 'user' ? 'justify-end' : 'justify-start'">
+                        <div class="max-w-3xl" :class="message.type === 'user' ? 'order-2' : 'order-1'">
+                            <!-- User Message -->
+                            <template x-if="message.type === 'user'">
+                                <div class="message-bubble user">
+                                    <p x-text="message.content"></p>
+                                    <p class="text-xs opacity-75 mt-2" x-text="formatTime(message.timestamp)"></p>
+                                </div>
+                            </template>
+                            
+                            <!-- Agent Response -->
+                            <template x-if="message.type === 'agent'">
+                                <div class="message-bubble agent glass-card" style="position: relative;">
+                                    <!-- Message Actions -->
+                                    <div class="message-actions">
+                                        <button @click="copyMessage(message.content)" class="action-button" title="Copy message">
+                                            <i data-lucide="copy" class="w-4 h-4 text-gray-600"></i>
+                                        </button>
+                                        <button @click="regenerateResponse(message)" class="action-button" title="Regenerate response">
+                                            <i data-lucide="refresh-cw" class="w-4 h-4 text-gray-600"></i>
+                                        </button>
+                                        <button @click="rateMessage(message, 'good')" class="action-button" title="Good response">
+                                            <i data-lucide="thumbs-up" class="w-4 h-4 text-gray-600"></i>
+                                        </button>
+                                    </div>
+                                    <!-- Enhanced Agent Header -->
+                                    <div class="flex items-center space-x-3 mb-3 p-3 rounded-lg border" :style="'background: linear-gradient(135deg, ' + getAgentColor(message.agent) + '15, ' + getAgentColor(message.agent) + '05); border-color: ' + getAgentColor(message.agent) + '30'">
+                                        <div class="agent-avatar" :style="'background: ' + getAgentColor(message.agent)" style="width: 44px; height: 44px; font-size: 18px;">
+                                            <i :data-lucide="getAgentIcon(message.agent)" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="font-bold text-gray-900 dark:text-white" x-text="getAgentDisplayName(message.agent)"></span>
+                                                <div class="px-2 py-1 rounded-full text-xs font-medium" :style="'background: ' + getAgentColor(message.agent) + '20; color: ' + getAgentColor(message.agent)" :class="message.confidence > 0.8 ? '' : 'animate-pulse'">
+                                                    <span x-text="(message.confidence * 100).toFixed(0) + '% confidence'"></span>
+                                                </div>
+                                            </div>
+                                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1 flex items-center space-x-2">
+                                                <span>🤖 Powered by Groq LLM</span>
+                                                <span>•</span>
+                                                <span x-text="formatTime(message.timestamp)"></span>
+                                                <template x-if="message.isMultiAgent">
+                                                    <span class="flex items-center space-x-1">
+                                                        <span>•</span>
+                                                        <i data-lucide="users" class="w-3 h-3"></i>
+                                                        <span>Collaboration</span>
+                                                    </span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <!-- Multi-agent indicator -->
+                                        <template x-if="message.isMultiAgent">
+                                            <div class="flex flex-col items-end">
+                                                <span class="text-xs bg-gradient-to-r from-blue-500 to-purple-600 text-white px-3 py-1 rounded-full font-medium">
+                                                    <i data-lucide="users" class="w-3 h-3 inline mr-1"></i>
+                                                    <span x-text="message.agentsInvolved ? message.agentsInvolved.length + ' Agents' : 'Multi-Agent'"></span>
+                                                </span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <div class="prose dark:prose-invert max-w-none">
+                                        <div x-html="formatAgentMessage(message.content)"></div>
+                                    </div>
+                                    <!-- Show involved agents for multi-agent responses -->
+                                    <template x-if="message.isMultiAgent && message.agentsInvolved">
+                                        <div class="mt-2 pt-2 border-t border-gray-200 dark:border-gray-600">
+                                            <p class="text-xs text-gray-500 mb-1">Collaboration between:</p>
+                                            <div class="flex flex-wrap gap-1">
+                                                <template x-for="agentName in message.agentsInvolved" :key="agentName">
+                                                    <span class="text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded" x-text="getAgentDisplayName(agentName)"></span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <p class="text-xs text-gray-400 mt-2" x-text="formatTime(message.timestamp)"></p>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                
+                <!-- Enhanced Typing Indicator -->
+                <template x-if="isProcessing">
+                    <div class="flex justify-start">
+                        <div class="typing-indicator glass-card">
+                            <div class="flex items-center space-x-3">
+                                <div class="agent-avatar" :style="'background: ' + getAgentColor(currentAgent || 'system')" style="width: 36px; height: 36px;">
+                                    <i :data-lucide="getAgentIcon(currentAgent || 'cpu')" class="w-4 h-4"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-sm font-medium text-gray-800 dark:text-gray-200" x-text="currentAgent ? getAgentDisplayName(currentAgent) + ' is working...' : 'Selecting best agent...'"></div>
+                                    <div class="text-xs text-gray-600 dark:text-gray-400" x-text="agentStatus"></div>
+                                </div>
+                                <div class="typing-dots">
+                                    <div class="typing-dot"></div>
+                                    <div class="typing-dot"></div>
+                                    <div class="typing-dot"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                
+                <!-- Welcome Message -->
+                <template x-if="currentChatMessages.length === 0">
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="zap" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Welcome to Prompt Router</h2>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6">Advanced AI Agent Intelligence with Multi-Agent Collaboration</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                            <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">🤝 Multi-Agent Collaboration</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Complex queries automatically route to multiple specialized agents</p>
+                            </div>
+                            <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">🧠 Conversation Memory</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">System learns from your interactions for better responses</p>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Enhanced Chat Input Area -->
+            <div class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-6">
+                <form @submit.prevent="submitPrompt()">
+                    <div class="enhanced-input-container" x-data="{ showSuggestions: false }">
+                        <!-- Input Suggestions -->
+                        <div x-show="showSuggestions && !currentPrompt.trim()" x-transition class="input-suggestions">
+                            <div class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">💡 Try these examples:</div>
+                            <div class="space-y-1">
+                                <div @click="currentPrompt = 'Write a Python function to sort a list'; showSuggestions = false" class="suggestion-item">
+                                    🐍 Write a Python function to sort a list
+                                </div>
+                                <div @click="currentPrompt = 'Create a marketing strategy for a new product'; showSuggestions = false" class="suggestion-item">
+                                    📈 Create a marketing strategy for a new product
+                                </div>
+                                <div @click="currentPrompt = 'Design a user-friendly login page'; showSuggestions = false" class="suggestion-item">
+                                    🎨 Design a user-friendly login page
+                                </div>
+                                <div @click="currentPrompt = 'Analyze this dataset and find trends'; showSuggestions = false" class="suggestion-item">
+                                    📊 Analyze this dataset and find trends
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <textarea 
+                            x-model="currentPrompt"
+                            placeholder="Ask me anything... I'll route your question to the right AI agent!"
+                            class="input-field"
+                            rows="1"
+                            :disabled="isProcessing"
+                            @keydown.enter.prevent="if(!$event.shiftKey) submitPrompt()"
+                            @input="autoResize($event)"
+                            @focus="showSuggestions = true"
+                            @blur="setTimeout(() => showSuggestions = false, 200)"
+                        ></textarea>
+                        <button 
+                            type="submit"
+                            :disabled="isProcessing || !currentPrompt.trim()"
+                            class="send-button"
+                        >
+                            <i data-lucide="send" class="w-5 h-5" x-show="!isProcessing"></i>
+                            <div x-show="isProcessing" class="typing-dots">
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                            </div>
+                        </button>
+                        <div class="absolute bottom-2 left-4 text-xs text-gray-400" x-text="currentPrompt.length + '/2000'"></div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="absolute bottom-2 right-20 flex space-x-2">
+                            <button type="button" @click="currentPrompt = ''; $refs.textarea?.focus()" class="text-gray-400 hover:text-gray-600 transition-colors" title="Clear input">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" @click="toggleVoiceInput()" class="text-gray-400 hover:text-gray-600 transition-colors" title="Voice input">
+                                <i data-lucide="mic" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Agents Sidebar -->
+        <div class="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 p-6" x-show="showAgentsSidebar" x-transition>
+            <!-- Main Chat Interface -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Prompt Input -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i data-lucide="message-square" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Enter Your Prompt</h2>
+                    </div>
+                    
+                    <form @submit.prevent="submitPrompt()" class="space-y-4">
+                        <div class="relative">
+                            <textarea 
+                                x-model="currentPrompt"
+                                placeholder="Describe what you need help with... (e.g., 'Help me write a Python function to sort data', 'Create a marketing campaign for my product')"
+                                class="w-full h-32 p-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white resize-none"
+                                :disabled="isProcessing"
+                            ></textarea>
+                            <div class="absolute bottom-3 right-3 text-sm text-gray-400" x-text="currentPrompt.length + '/1000'"></div>
+                        </div>
+                        
+                        <button 
+                            type="submit"
+                            :disabled="isProcessing || !currentPrompt.trim()"
+                            class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-6 rounded-xl font-medium hover:from-blue-700 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                        >
+                            <span x-show="!isProcessing">
+                                <i data-lucide="send" class="w-5 h-5 mr-2"></i>
+                                Route Prompt
+                            </span>
+                            <span x-show="isProcessing" class="flex items-center">
+                                <div class="typing-indicator mr-1"></div>
+                                <div class="typing-indicator mr-1"></div>
+                                <div class="typing-indicator mr-3"></div>
+                                Processing...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results Display -->
+                <div x-show="lastResult" class="space-y-6 fade-in">
+                    <!-- Selected Agent -->
+                    <div class="floating-card bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400"></i>
+                            </div>
+                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Agent Selected</h2>
+                        </div>
+                        
+                        <template x-if="lastResult">
+                            <div class="space-y-4">
+                                <div class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-xl p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h3 class="font-semibold text-gray-900 dark:text-white">Routing Decision</h3>
+                                        <span class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm font-medium" x-text="'Confidence: ' + (lastResult.routing_decision.confidence * 100).toFixed(1) + '%'"></span>
+                                    </div>
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-12 h-12 rounded-xl flex items-center justify-center" :style="'background-color: ' + getAgentColor(lastResult.routing_decision.agent) + '20'">
+                                            <i :data-lucide="getAgentIcon(lastResult.routing_decision.agent)" class="w-6 h-6" :style="'color: ' + getAgentColor(lastResult.routing_decision.agent)"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-medium text-gray-900 dark:text-white" x-text="getAgentDisplayName(lastResult.routing_decision.agent)"></h4>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400" x-text="getAgentDescription(lastResult.routing_decision.agent)"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Context Analysis -->
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="neo-morphism rounded-xl p-4">
+                                        <h4 class="font-medium text-gray-900 dark:text-white mb-2">Intent</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400 capitalize" x-text="lastResult.extracted_context.intent.replace('_', ' ')"></p>
+                                    </div>
+                                    <div class="neo-morphism rounded-xl p-4">
+                                        <h4 class="font-medium text-gray-900 dark:text-white mb-2">Domain</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400 capitalize" x-text="lastResult.extracted_context.domain"></p>
+                                    </div>
+                                    <div class="neo-morphism rounded-xl p-4">
+                                        <h4 class="font-medium text-gray-900 dark:text-white mb-2">Complexity</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-400 capitalize" x-text="lastResult.extracted_context.complexity"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Agent Response -->
+                    <div x-show="lastResult && lastResult.agent_response" class="floating-card bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                                <i data-lucide="message-circle" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                            </div>
+                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Agent Response</h2>
+                        </div>
+                        
+                        <template x-if="lastResult && lastResult.agent_response">
+                            <div class="space-y-4">
+                                <!-- Response Status -->
+                                <div class="flex items-center space-x-2 mb-4">
+                                    <div class="w-3 h-3 rounded-full" :class="lastResult.agent_response.status === 'success' ? 'bg-green-500' : 'bg-red-500'"></div>
+                                    <span class="text-sm font-medium" :class="lastResult.agent_response.status === 'success' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'" x-text="'Status: ' + (lastResult.agent_response.status || 'unknown')"></span>
+                                </div>
+                                
+                                <!-- Response Content -->
+                                <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-4">
+                                    <div class="prose dark:prose-invert max-w-none">
+                                        <div x-html="formatAgentMessage(lastResult.agent_response.message)"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Additional Info -->
+                                <template x-if="lastResult.agent_response.suggestions">
+                                    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4">
+                                        <h4 class="font-medium text-gray-900 dark:text-white mb-2">💡 Suggestions</h4>
+                                        <ul class="space-y-1">
+                                            <template x-for="suggestion in lastResult.agent_response.suggestions" :key="suggestion">
+                                                <li class="text-sm text-gray-600 dark:text-gray-400 flex items-start space-x-2">
+                                                    <span class="text-blue-500 mt-1">•</span>
+                                                    <span x-text="suggestion"></span>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </template>
+                                
+                                <!-- Processing Time -->
+                                <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-200 dark:border-gray-600">
+                                    <span>Processing completed in <span x-text="lastResult.processing_time"></span>s</span>
+                                    <span x-text="new Date(lastResult.timestamp).toLocaleTimeString()"></span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Available Agents -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                            <i data-lucide="users" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Available Agents</h2>
+                    </div>
+                    
+                    <div class="space-y-3 max-h-96 overflow-y-auto">
+                        <template x-for="agent in agents" :key="agent.name">
+                            <div class="agent-card bg-gray-50 dark:bg-gray-700 rounded-xl p-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 transition-all">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" :style="'background-color: ' + agent.color + '20'">
+                                        <i :data-lucide="agent.icon" class="w-5 h-5" :style="'color: ' + agent.color"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h3 class="font-medium text-gray-900 dark:text-white text-sm" x-text="agent.display_name"></h3>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400" x-text="agent.description"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i data-lucide="activity" class="w-5 h-5 text-green-600 dark:text-green-400"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Quick Stats</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Total Requests</span>
+                            <span class="font-semibold text-gray-900 dark:text-white" x-text="analytics.total_requests || 0"></span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Avg. Confidence</span>
+                            <span class="font-semibold text-gray-900 dark:text-white" x-text="(analytics.average_confidence * 100 || 0).toFixed(1) + '%'"></span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Success Rate</span>
+                            <span class="font-semibold text-green-600 dark:text-green-400" x-text="(analytics.success_rate || 0) + '%'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Modal -->
+    <div x-show="showAnalytics" x-transition class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="showAnalytics = false">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 m-4 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">System Analytics</h2>
+                <button @click="showAnalytics = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="neo-morphism rounded-xl p-6">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <i data-lucide="pie-chart" class="w-5 h-5 mr-2 text-blue-600"></i>
+                        Agent Distribution
+                    </h3>
+                    <div class="relative h-64">
+                        <canvas id="agentChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="neo-morphism rounded-xl p-6">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <i data-lucide="activity" class="w-5 h-5 mr-2 text-green-600"></i>
+                        Recent Activity
+                    </h3>
+                    <div class="space-y-3 max-h-64 overflow-y-auto">
+                        <template x-if="analytics.recent_activity && analytics.recent_activity.length > 0">
+                            <div>
+                                <template x-for="activity in analytics.recent_activity" :key="activity.timestamp">
+                                    <div class="flex items-center justify-between p-3 bg-white dark:bg-gray-600 rounded-lg mb-2">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 rounded-lg flex items-center justify-center" :style="'background-color: ' + getAgentColor(activity.agent) + '20'">
+                                                <i :data-lucide="getAgentIcon(activity.agent)" class="w-4 h-4" :style="'color: ' + getAgentColor(activity.agent)"></i>
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-900 dark:text-white" x-text="getAgentDisplayName(activity.agent)"></p>
+                                                <p class="text-xs text-gray-500" x-text="(activity.confidence * 100).toFixed(1) + '% confidence'"></p>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs text-gray-400" x-text="new Date(activity.timestamp).toLocaleTimeString()"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template x-if="!analytics.recent_activity || analytics.recent_activity.length === 0">
+                            <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                                <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+                                <p>No recent activity</p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Analytics -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+                <div class="neo-morphism rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" x-text="analytics.total_requests || 0"></div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Total Requests</div>
+                </div>
+                <div class="neo-morphism rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-green-600 dark:text-green-400" x-text="(analytics.average_confidence * 100 || 0).toFixed(1) + '%'"></div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Avg Confidence</div>
+                </div>
+                <div class="neo-morphism rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-purple-600 dark:text-purple-400" x-text="(analytics.success_rate || 0) + '%'"></div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Success Rate</div>
+                </div>
+                <div class="neo-morphism rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-orange-600 dark:text-orange-400" x-text="(analytics.average_processing_time || 0).toFixed(2) + 's'"></div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Avg Time</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function promptRouter() {
+            return {
+                currentPrompt: '',
+                isProcessing: false,
+                lastResult: null,
+                agents: [],
+                analytics: {},
+                showAnalytics: false,
+                darkMode: false,
+                
+                // Agent Status Tracking
+                currentAgent: null,
+                agentStatus: 'Ready',
+                currentConfidence: 0,
+                processingStartTime: null,
+                
+                // Chat History Features
+                showChatHistory: true,
+                showAgentsSidebar: false,
+                chatHistory: [],
+                currentChatId: null,
+                currentChatTitle: '',
+                currentChatMessages: [],
+                chatSearchQuery: '',
+                messageIdCounter: 1,
+                
+                async init() {
+                    await this.loadAgents();
+                    await this.loadAnalytics();
+                    this.initTheme();
+                    this.loadChatHistory();
+                    this.newChat();
+                    lucide.createIcons();
+                },
+                
+                initTheme() {
+                    this.darkMode = localStorage.getItem('darkMode') === 'true';
+                    this.updateTheme();
+                },
+                
+                toggleTheme() {
+                    this.darkMode = !this.darkMode;
+                    localStorage.setItem('darkMode', this.darkMode);
+                    this.updateTheme();
+                },
+                
+                updateTheme() {
+                    if (this.darkMode) {
+                        document.documentElement.classList.add('dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                    }
+                },
+                
+                async loadAgents() {
+                    try {
+                        const response = await fetch('/api/agents');
+                        const data = await response.json();
+                        this.agents = data.agents;
+                    } catch (error) {
+                        console.error('Failed to load agents:', error);
+                    }
+                },
+                
+                async loadAnalytics() {
+                    try {
+                        const response = await fetch('/api/analytics');
+                        this.analytics = await response.json();
+                    } catch (error) {
+                        console.error('Failed to load analytics:', error);
+                    }
+                },
+                
+                async submitPrompt() {
+                    if (!this.currentPrompt.trim() || this.isProcessing) return;
+                    
+                    const userMessage = {
+                        id: this.messageIdCounter++,
+                        type: 'user',
+                        content: this.currentPrompt.trim(),
+                        timestamp: Date.now()
+                    };
+                    
+                    // Add user message to current chat
+                    this.currentChatMessages.push(userMessage);
+                    this.scrollToBottom();
+                    
+                    const promptToSend = this.currentPrompt.trim();
+                    this.currentPrompt = '';
+                    this.isProcessing = true;
+                    
+                    // Update agent status
+                    this.agentStatus = 'Analyzing your request...';
+                    this.currentAgent = null; // Start with no agent selected
+                    this.currentConfidence = 0;
+                    this.processingStartTime = Date.now();
+                    
+                    // Simulate agent selection process
+                    setTimeout(() => {
+                        if (this.isProcessing) {
+                            this.agentStatus = 'Routing to specialized agent...';
+                        }
+                    }, 500);
+                    
+                    try {
+                        const response = await fetch('/api/route', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                prompt: promptToSend,
+                                user_id: 'web_user'
+                            })
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error('Failed to process prompt');
+                        }
+                        
+                        const result = await response.json();
+                        console.log('DEBUG: API Response:', result);
+                        
+                        // Update status to show agent has been selected
+                        const selectedAgent = result.agent_response.agent === 'multi_agent_collaboration' 
+                            ? 'multi_agent_collaboration' 
+                            : result.agent_response.agent || 'unknown_agent';
+                        
+                        this.currentAgent = selectedAgent;
+                        this.currentConfidence = result.routing_decision.confidence || 0;
+                        this.agentStatus = `${this.getAgentDisplayName(selectedAgent)} is generating response...`;
+                        
+                        // Handle both single and multi-agent responses
+                        let agentMessage;
+                        
+                        if (result.agent_response.agent === 'multi_agent_collaboration') {
+                            // Multi-agent response
+                            agentMessage = {
+                                id: this.messageIdCounter++,
+                                type: 'agent',
+                                content: result.agent_response.combined_message || result.agent_response.message || 'No response provided',
+                                agent: 'multi_agent_collaboration',
+                                confidence: result.routing_decision.confidence || 0.95,
+                                timestamp: Date.now(),
+                                isMultiAgent: true,
+                                agentsInvolved: result.agent_response.agents_involved || []
+                            };
+                        } else {
+                            // Single agent response
+                            agentMessage = {
+                                id: this.messageIdCounter++,
+                                type: 'agent',
+                                content: result.agent_response.message || 'No response provided',
+                                agent: result.agent_response.agent || 'unknown_agent',
+                                confidence: result.routing_decision.confidence || 0,
+                                timestamp: Date.now(),
+                                isMultiAgent: false
+                            };
+                        }
+                        
+                        this.currentChatMessages.push(agentMessage);
+                        this.scrollToBottom();
+                        
+                        // Update agent status with success
+                        this.currentAgent = agentMessage.agent;
+                        this.currentConfidence = agentMessage.confidence;
+                        this.agentStatus = `Response generated in ${((Date.now() - this.processingStartTime) / 1000).toFixed(1)}s`;
+                        
+                        // Clear agent status after 3 seconds
+                        setTimeout(() => {
+                            this.currentAgent = null;
+                            this.agentStatus = 'Ready';
+                        }, 3000);
+                        
+                        // Update chat title if it's a new chat
+                        if (!this.currentChatTitle || this.currentChatTitle === 'New Conversation') {
+                            this.currentChatTitle = this.generateChatTitle(promptToSend);
+                        }
+                        
+                        // Save chat
+                        this.saveCurrentChat();
+                        await this.loadAnalytics();
+                        
+                    } catch (error) {
+                        console.error('Error processing prompt:', error);
+                        
+                        // Add error message
+                        const errorMessage = {
+                            id: this.messageIdCounter++,
+                            type: 'agent',
+                            content: 'Sorry, there was an error processing your request. Please try again.',
+                            agent: 'system',
+                            confidence: 0,
+                            timestamp: Date.now()
+                        };
+                        
+                        this.currentChatMessages.push(errorMessage);
+                        this.scrollToBottom();
+                        
+                        // Update agent status with error
+                        this.currentAgent = 'system';
+                        this.agentStatus = 'Error processing request';
+                        this.currentConfidence = 0;
+                        
+                        // Clear error status after 3 seconds
+                        setTimeout(() => {
+                            this.currentAgent = null;
+                            this.agentStatus = 'Ready';
+                        }, 3000);
+                        
+                    } finally {
+                        this.isProcessing = false;
+                    }
+                },
+                
+                // Chat Management Methods
+                newChat() {
+                    this.currentChatId = Date.now().toString();
+                    this.currentChatTitle = 'New Conversation';
+                    this.currentChatMessages = [];
+                    this.currentPrompt = '';
+                },
+                
+                loadChat(chatId) {
+                    const chat = this.chatHistory.find(c => c.id === chatId);
+                    if (chat) {
+                        this.currentChatId = chatId;
+                        this.currentChatTitle = chat.title;
+                        this.currentChatMessages = chat.messages || [];
+                        this.scrollToBottom();
+                    }
+                },
+                
+                saveCurrentChat() {
+                    if (this.currentChatMessages.length === 0) return;
+                    
+                    const existingChatIndex = this.chatHistory.findIndex(c => c.id === this.currentChatId);
+                    const lastMessage = this.currentChatMessages[this.currentChatMessages.length - 1];
+                    
+                    const chatData = {
+                        id: this.currentChatId,
+                        title: this.currentChatTitle,
+                        messages: this.currentChatMessages,
+                        timestamp: Date.now(),
+                        lastMessage: lastMessage.type === 'user' ? lastMessage.content : 'Agent response'
+                    };
+                    
+                    if (existingChatIndex >= 0) {
+                        this.chatHistory[existingChatIndex] = chatData;
+                    } else {
+                        this.chatHistory.unshift(chatData);
+                    }
+                    
+                    // Keep only last 50 chats
+                    if (this.chatHistory.length > 50) {
+                        this.chatHistory = this.chatHistory.slice(0, 50);
+                    }
+                    
+                    this.saveChatHistory();
+                },
+                
+                deleteChat(chatId) {
+                    this.chatHistory = this.chatHistory.filter(c => c.id !== chatId);
+                    if (this.currentChatId === chatId) {
+                        this.newChat();
+                    }
+                    this.saveChatHistory();
+                },
+                
+                loadChatHistory() {
+                    const saved = localStorage.getItem('promptRouterChatHistory');
+                    if (saved) {
+                        try {
+                            this.chatHistory = JSON.parse(saved);
+                        } catch (e) {
+                            console.error('Error loading chat history:', e);
+                            this.chatHistory = [];
+                        }
+                    }
+                },
+                
+                saveChatHistory() {
+                    localStorage.setItem('promptRouterChatHistory', JSON.stringify(this.chatHistory));
+                },
+                
+                generateChatTitle(prompt) {
+                    // Generate a title from the first few words of the prompt
+                    const words = prompt.split(' ').slice(0, 6);
+                    return words.join(' ') + (prompt.split(' ').length > 6 ? '...' : '');
+                },
+                
+                scrollToBottom() {
+                    this.$nextTick(() => {
+                        const messagesContainer = document.getElementById('chatMessages');
+                        if (messagesContainer) {
+                            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                        }
+                    });
+                },
+                
+                autoResize(event) {
+                    const textarea = event.target;
+                    textarea.style.height = 'auto';
+                    textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+                },
+                
+                formatTime(timestamp) {
+                    return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                },
+                
+                formatDate(timestamp) {
+                    const date = new Date(timestamp);
+                    const now = new Date();
+                    const diffTime = Math.abs(now - date);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    if (diffDays === 1) return 'Today';
+                    if (diffDays === 2) return 'Yesterday';
+                    if (diffDays <= 7) return `${diffDays} days ago`;
+                    return date.toLocaleDateString();
+                },
+                
+                get filteredChatHistory() {
+                    if (!this.chatSearchQuery) return this.chatHistory;
+                    return this.chatHistory.filter(chat => 
+                        chat.title.toLowerCase().includes(this.chatSearchQuery.toLowerCase()) ||
+                        chat.lastMessage.toLowerCase().includes(this.chatSearchQuery.toLowerCase())
+                    );
+                },
+                
+                getAgentDisplayName(agentName) {
+                    if (agentName === 'multi_agent_collaboration') {
+                        return 'Multi-Agent Collaboration';
+                    }
+                    const agent = this.agents.find(a => a.name === agentName);
+                    return agent ? agent.display_name : agentName.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                },
+                
+                getAgentDescription(agentName) {
+                    const agent = this.agents.find(a => a.name === agentName);
+                    return agent ? agent.description : '';
+                },
+                
+                getAgentIcon(agentName) {
+                    if (agentName === 'multi_agent_collaboration') {
+                        return 'users';
+                    }
+                    const agent = this.agents.find(a => a.name === agentName);
+                    return agent ? agent.icon : 'help-circle';
+                },
+                
+                getAgentColor(agentName) {
+                    if (agentName === 'multi_agent_collaboration') {
+                        return '#6366F1';
+                    }
+                    const agent = this.agents.find(a => a.name === agentName);
+                    return agent ? agent.color : '#6B7280';
+                },
+                
+                formatAgentMessage(message) {
+                    if (!message) return '';
+                    
+                    // Convert markdown-like formatting to HTML
+                    let formatted = message
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                        .replace(/`(.*?)`/g, '<code class="bg-gray-200 dark:bg-gray-600 px-1 rounded">$1</code>')
+                        .replace(/```([\s\S]*?)```/g, '<pre class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg overflow-x-auto"><code>$1</code></pre>')
+                        .replace(/\n/g, '<br>');
+                    
+                    return formatted;
+                },
+                
+                getProcessingTime() {
+                    if (!this.processingStartTime) return '0';
+                    return ((Date.now() - this.processingStartTime) / 1000).toFixed(1);
+                },
+                
+                // Message Actions
+                copyMessage(content) {
+                    // Remove HTML tags for clean copy
+                    const cleanContent = content.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ');
+                    navigator.clipboard.writeText(cleanContent).then(() => {
+                        // Show success feedback
+                        this.showNotification('Message copied to clipboard!', 'success');
+                    }).catch(() => {
+                        this.showNotification('Failed to copy message', 'error');
+                    });
+                },
+                
+                regenerateResponse(message) {
+                    // Find the user message that prompted this response
+                    const messageIndex = this.currentChatMessages.findIndex(m => m.id === message.id);
+                    if (messageIndex > 0) {
+                        const userMessage = this.currentChatMessages[messageIndex - 1];
+                        if (userMessage.type === 'user') {
+                            // Remove the agent response and regenerate
+                            this.currentChatMessages.splice(messageIndex, 1);
+                            this.currentPrompt = userMessage.content;
+                            this.submitPrompt();
+                        }
+                    }
+                },
+                
+                rateMessage(message, rating) {
+                    // Store rating for analytics
+                    message.userRating = rating;
+                    this.showNotification(`Thanks for your feedback!`, 'success');
+                    
+                    // Could send to backend for learning
+                    console.log('Message rated:', rating, message);
+                },
+                
+                toggleVoiceInput() {
+                    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                        const recognition = new SpeechRecognition();
+                        
+                        recognition.continuous = false;
+                        recognition.interimResults = false;
+                        recognition.lang = 'en-US';
+                        
+                        recognition.onstart = () => {
+                            this.showNotification('Listening... Speak now!', 'info');
+                        };
+                        
+                        recognition.onresult = (event) => {
+                            const transcript = event.results[0][0].transcript;
+                            this.currentPrompt = transcript;
+                            this.showNotification('Voice input captured!', 'success');
+                        };
+                        
+                        recognition.onerror = () => {
+                            this.showNotification('Voice input failed. Please try again.', 'error');
+                        };
+                        
+                        recognition.start();
+                    } else {
+                        this.showNotification('Voice input not supported in this browser', 'error');
+                    }
+                },
+                
+                showNotification(message, type = 'info') {
+                    // Create a simple notification system
+                    const notification = document.createElement('div');
+                    notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-medium transition-all transform translate-x-full`;
+                    
+                    switch(type) {
+                        case 'success':
+                            notification.classList.add('bg-green-500');
+                            break;
+                        case 'error':
+                            notification.classList.add('bg-red-500');
+                            break;
+                        case 'info':
+                        default:
+                            notification.classList.add('bg-blue-500');
+                            break;
+                    }
+                    
+                    notification.textContent = message;
+                    document.body.appendChild(notification);
+                    
+                    // Animate in
+                    setTimeout(() => {
+                        notification.classList.remove('translate-x-full');
+                    }, 100);
+                    
+                    // Remove after 3 seconds
+                    setTimeout(() => {
+                        notification.classList.add('translate-x-full');
+                        setTimeout(() => {
+                            document.body.removeChild(notification);
+                        }, 300);
+                    }, 3000);
+                }
+            }
+        }
+        
+        // Fix chart initialization
+        document.addEventListener('alpine:init', () => {
+            Alpine.effect(() => {
+                // Watch for analytics modal opening
+                if (window.promptRouterData && window.promptRouterData.showAnalytics) {
+                    setTimeout(() => {
+                        initCharts();
+                    }, 100);
+                }
+            });
+        });
+        
+        // Initialize charts when analytics modal opens
+        document.addEventListener('alpine:init', () => {
+            Alpine.effect(() => {
+                const showAnalytics = Alpine.store('showAnalytics');
+                if (showAnalytics) {
+                    setTimeout(() => {
+                        initCharts();
+                    }, 100);
+                }
+            });
+        });
+        
+        function initCharts() {
+            const ctx = document.getElementById('agentChart');
+            if (!ctx) return;
+            
+            // Destroy existing chart if it exists
+            if (window.agentChart) {
+                window.agentChart.destroy();
+            }
+            
+            // Get analytics data from the current Alpine component
+            const routerComponent = document.querySelector('[x-data]').__x.$data;
+            const analytics = routerComponent.analytics || {};
+            const distribution = analytics.agent_distribution || {};
+            
+            const labels = Object.keys(distribution);
+            const data = Object.values(distribution);
+            
+            if (labels.length === 0) {
+                // Show empty state
+                const chartContainer = ctx.parentElement;
+                chartContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-64 text-gray-500 dark:text-gray-400">
+                        <i data-lucide="pie-chart" class="w-16 h-16 mb-4 opacity-50"></i>
+                        <p>No data available</p>
+                        <p class="text-sm">Submit some prompts to see analytics</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+            
+            window.agentChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.map(label => {
+                        // Convert agent names to display names
+                        const agent = routerComponent.agents.find(a => a.name === label);
+                        return agent ? agent.display_name : label;
+                    }),
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6',
+                            '#EC4899', '#06B6D4', '#84CC16', '#EF4444',
+                            '#6366F1', '#F97316'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{
+  "agents": {
+    "coding_agent": {
+      "domains": ["coding", "programming", "development", "software"],
+      "intents": ["technical_assistance", "debugging", "code_review"],
+      "keywords": [
+        "code", "function", "debug", "programming", "algorithm",
+        "python", "javascript", "java", "class", "method",
+        "variable", "syntax", "error", "bug", "compile"
+      ],
+      "priority": 1,
+      "description": "Handles programming and software development queries"
+    },
+    "marketing_agent": {
+      "domains": ["marketing", "advertising", "branding", "promotion"],
+      "intents": ["business_strategy", "campaign_planning", "brand_development"],
+      "keywords": [
+        "campaign", "marketing", "brand", "seo", "social media",
+        "advertisement", "promotion", "strategy", "content",
+        "audience", "engagement", "analytics", "conversion"
+      ],
+      "priority": 2,
+      "description": "Handles marketing campaigns and promotional strategies"
+    },
+    "recipe_agent": {
+      "domains": ["recipe", "cooking", "food", "culinary", "baking"],
+      "intents": ["instructional", "cooking_guidance", "meal_planning"],
+      "keywords": [
+        "recipe", "cook", "bake", "ingredient", "meal",
+        "dish", "food", "cuisine", "preparation", "kitchen",
+        "chef", "culinary", "taste", "flavor", "serve",
+        "biryani", "pasta", "pizza", "curry", "soup", "salad",
+        "breakfast", "lunch", "dinner", "dessert", "snack"
+      ],
+      "priority": 1,
+      "description": "Provides recipes and cooking instructions"
+    },
+    "rnd_agent": {
+      "domains": ["rnd", "research", "innovation", "development", "science"],
+      "intents": ["research_development", "innovation", "experimentation"],
+      "keywords": [
+        "research", "experiment", "hypothesis", "innovation",
+        "study", "analysis", "methodology", "findings",
+        "investigation", "discovery", "prototype", "testing"
+      ],
+      "priority": 2,
+      "description": "Handles research and development queries"
+    },
+    "ux_agent": {
+      "domains": ["ux", "design", "interface", "user_experience", "ui"],
+      "intents": ["design_assistance", "ui_design", "user_research"],
+      "keywords": [
+        "design", "ux", "ui", "wireframe", "interface",
+        "user experience", "prototype", "mockup", "usability",
+        "interaction", "layout", "visual", "accessibility"
+      ],
+      "priority": 1,
+      "description": "Handles UX/UI design and user experience queries"
+    },
+    "data_science_agent": {
+      "domains": ["data_science", "analytics", "ml", "ai", "statistics"],
+      "intents": ["data_analysis", "machine_learning", "statistical_analysis"],
+      "keywords": [
+        "data", "analysis", "ml", "statistics", "dataset",
+        "machine learning", "model", "prediction", "algorithm",
+        "visualization", "pandas", "numpy", "regression", "classification"
+      ],
+      "priority": 1,
+      "description": "Handles data science and machine learning queries"
+    },
+    "support_agent": {
+      "domains": ["support", "help", "assistance", "customer_service"],
+      "intents": ["customer_support", "troubleshooting", "issue_resolution"],
+      "keywords": [
+        "help", "issue", "problem", "support", "error",
+        "fix", "assistance", "trouble", "question", "how to",
+        "can't", "unable", "not working", "broken"
+      ],
+      "priority": 3,
+      "description": "Handles customer support and troubleshooting"
+    },
+    "qa_agent": {
+      "domains": ["qa", "testing", "quality", "validation"],
+      "intents": ["quality_assurance", "testing", "bug_reporting"],
+      "keywords": [
+        "test", "qa", "quality", "bug", "validation",
+        "verify", "check", "testing", "defect", "automated",
+        "manual", "regression", "integration", "unit test"
+      ],
+      "priority": 1,
+      "description": "Handles quality assurance and testing queries"
+    },
+    "devops_agent": {
+      "domains": ["devops", "deployment", "infrastructure", "operations"],
+      "intents": ["deployment_operations", "infrastructure_management", "ci_cd"],
+      "keywords": [
+        "deploy", "devops", "ci/cd", "docker", "kubernetes",
+        "pipeline", "infrastructure", "cloud", "aws", "azure",
+        "container", "jenkins", "terraform", "ansible", "monitoring"
+      ],
+      "priority": 1,
+      "description": "Handles DevOps, deployment, and infrastructure queries"
+    },
+    "pm_agent": {
+      "domains": ["pm", "project_management", "planning", "agile"],
+      "intents": ["project_management", "planning", "team_coordination"],
+      "keywords": [
+        "project", "manage", "sprint", "agile", "timeline",
+        "roadmap", "planning", "task", "milestone", "scrum",
+        "kanban", "backlog", "jira", "schedule", "deliverable"
+      ],
+      "priority": 2,
+      "description": "Handles project management and planning queries"
+    }
+  },
+  "routing_config": {
+    "default_agent": "support_agent",
+    "confidence_threshold": 0.6,
+    "enable_multi_agent": false,
+    "max_agents": 1
+  },
+  "scoring_weights": {
+    "domain_match": 0.4,
+    "intent_match": 0.3,
+    "keyword_match": 0.2,
+    "complexity_bonus": 0.1
+  },
+  "special_rules": {
+    "urgent_keywords": ["urgent", "emergency", "critical", "asap"],
+    "escalation_domains": ["legal", "security", "compliance"],
+    "fallback_enabled": true
+  },
+  "metadata": {
+    "version": "1.0",
+    "last_updated": "2025-01-25",
+    "total_agents": 10,
+    "description": "Routing rules for intelligent prompt distribution system"
+  }
+}
